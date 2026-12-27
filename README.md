@@ -10,10 +10,9 @@ For local testing, open `index.html` in a modern browser. The prototype uses van
 
 ## Controls
 
-- **A / D** or **Left / Right** — steer the mech.
-- **Space** — short thruster burst to reduce descent speed.
-- **P** — pause / resume.
-- **R** — restart the run.
+- **PC:** A / D or Left / Right — steer; Space — thruster burst; P — pause; R — restart.
+- **Mobile / tablet:** use the on-screen ◀, THRUST and ▶ buttons. Hold a direction to steer and hold THRUST for a burst. Tap the on-screen start / retry buttons to begin a run.
+- The layout adapts to narrow portrait screens and landscape devices.
 
 ## Current prototype features
 
