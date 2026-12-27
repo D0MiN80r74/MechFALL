@@ -1,0 +1,58 @@
+name: MECHFALL browser smoke
+on:
+  push:
+    paths:
+      - '**.html'
+      - '.github/workflows/smoke.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: python3 -m http.server 8000 > /tmp/mechfall-http.log 2>&1 &
+      - name: Run browser checks
+        run: |
+          mkdir -p test-output
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import assert from 'node:assert/strict';
+          const browser=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          let failed=false;
+          for(const [name,viewport] of [['mobile',{width:390,height:844}],['desktop',{width:1280,height:720}]]){
+            const page=await browser.newPage({viewport,hasTouch:name==='mobile',isMobile:name==='mobile'});
+            const errors=[];
+            page.on('pageerror',e=>errors.push(e.message));
+            page.on('console',m=>{if(m.type()==='error') console.log(name,m.text())});
+            try{
+              const response=await page.goto('http://localhost:8000/quality02.html',{waitUntil:'domcontentloaded'});
+              assert.equal(response.status(),200);
+              await page.waitForFunction(()=>!document.querySelector('#start').disabled,{},{timeout:90000});
+              await page.waitForFunction(()=>document.body.innerText.includes('moving joints')&&document.body.innerText.includes('ENVIRONMENT MODELS 3/3'),{},{timeout:90000});
+              await page.screenshot({path:'test-output/'+name+'-menu.png'});
+              await page.click('#start');
+              await page.waitForFunction(()=>Number(document.querySelector('#stats').textContent.match(/DEPTH (\d+)/)?.[1])>5);
+              if(name==='mobile'){await page.touchscreen.tap(100,viewport.height-50)}else{await page.keyboard.down('d');await page.waitForTimeout(800);await page.keyboard.up('d')}
+              await page.waitForTimeout(4000);
+              await page.screenshot({path:'test-output/'+name+'-descent.png'});
+              assert.equal(errors.length,0,errors.join('\n'));
+              console.log(name,'startup, assets and descent passed');
+            }catch(e){failed=true;console.error(name,e);await page.screenshot({path:'test-output/'+name+'-failure.png'}).catch(()=>{});}
+            finally{await page.close()}
+          }
+          await browser.close();
+          if(failed)process.exit(1);
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-screenshots
+          path: test-output/
