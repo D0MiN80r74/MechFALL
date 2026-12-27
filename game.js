@@ -84,6 +84,8 @@
     ctx.fillStyle='#d8e6d5';ctx.font='9px DM Mono';ctx.globalAlpha=.55;ctx.fillText('DESCENT ZONE // '+Math.floor(state.depth)+' M',16,h-18);ctx.globalAlpha=1;ctx.restore();
   }
   function loop(now){if(!state.active||state.paused)return;const dt=Math.min(.035,(now-last)/1000||.016);last=now;update(dt);draw();if(state.active)raf=requestAnimationFrame(loop)}
+  function bindTouch(id,key){const el=$(id);if(!el)return;const down=e=>{e.preventDefault();keys.add(key);if(!state.active&&!state.ended)start()};const up=e=>{e.preventDefault();keys.delete(key)};el.addEventListener('pointerdown',down);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('pointerleave',up)}
+  bindTouch('touch-left','a');bindTouch('touch-right','d');bindTouch('touch-thrust',' ');
   window.addEventListener('resize',resize);window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight',' ','ArrowUp','ArrowDown'].includes(e.key))e.preventDefault();keys.add(e.key.toLowerCase());if(e.repeat)return;if(e.key.toLowerCase()==='p')pause();if(e.key.toLowerCase()==='r')start()});window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));$('start-btn').addEventListener('click',start);$('retry-btn').addEventListener('click',start);$('resume-btn').addEventListener('click',pause);
   resize();reset(true);draw();
 })();
