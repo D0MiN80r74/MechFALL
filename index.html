@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090d12">
+  <title>MECHFALL — Descent Protocol</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="shell">
+  <header class="topbar">
+    <a class="brand" href="./">MECH<span>FALL</span><small>DESCENT PROTOCOL</small></a>
+    <div class="status"><i></i> FLIGHT SYSTEMS <b>PROTOTYPE 0.1</b></div>
+  </header>
+  <section class="layout">
+    <div class="game-column">
+      <div class="level-heading"><div><small>TEST ENVIRONMENT 01</small><h1>THE OVERGROWN ABYSS</h1></div><span>VERDANT SINKHOLE · SECTOR 01</span></div>
+      <div class="viewport">
+        <canvas id="game" aria-label="MECHFALL gameplay canvas"></canvas>
+        <div class="overlay" id="start-screen">
+          <div class="overlay-card"><small>FRONTIER EXPLORATION DIVISION // FLIGHT TEST 001</small><h2>DESCENT<br><em>PROTOCOL</em></h2><p>Navigate the fall. Protect the frame.<br>Keep the pilot alive.</p><button id="start-btn">INITIATE DESCENT <b>↘</b></button><label>← → / A D TO STEER &nbsp; · &nbsp; SPACE TO THRUST</label></div>
+        </div>
+        <div class="overlay hidden" id="pause-screen"><div class="overlay-card"><small>FLIGHT CONTROL // MANUAL HOLD</small><h2>DESCENT<br><em>PAUSED</em></h2><button id="resume-btn">RESUME DESCENT</button></div></div>
+        <div class="overlay hidden" id="end-screen"><div class="overlay-card"><small>FLIGHT RECORDER // FINAL TRANSMISSION</small><h2 id="end-title">SIGNAL LOST</h2><p id="end-copy">Pilot telemetry terminated.</p><div class="report"><span>DEPTH <b id="report-depth">0 m</b></span><span>IMPACTS <b id="report-impacts">0</b></span><span>FRAME <b id="report-frame">0%</b></span></div><button id="retry-btn">REDEPLOY FRAME <b>↻</b></button></div></div>
+        <div class="toast" id="toast"></div>
+      </div>
+      <div class="controls"><span><kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> STEER</span><span><kbd>SPACE</kbd> THRUSTER BURST</span><span><kbd>P</kbd> PAUSE</span><span><kbd>R</kbd> RESTART</span></div>
+    </div>
+    <aside class="telemetry">
+      <section class="panel"><header>PILOT BIOMETRICS <b id="pilot-state">STABLE</b></header><div class="pilot-row">
+        <svg class="silhouette" viewBox="0 0 100 180" aria-label="Pilot injury diagram">
+          <circle data-injury="head" cx="50" cy="18" r="12"/><path data-injury="torso" d="M36 36 Q50 30 64 36 L68 91 Q50 101 32 91Z"/>
+          <path data-injury="leftArm" d="M35 42 L21 48 L9 88 L17 92 L34 64Z"/><path data-injury="rightArm" d="M65 42 L79 48 L91 88 L83 92 L66 64Z"/>
+          <path data-injury="leftLeg" d="M36 94 L48 96 L43 143 L37 172 L27 172 L31 140Z"/><path data-injury="rightLeg" d="M52 96 L64 94 L69 140 L73 172 L63 172 L57 143Z"/>
+        </svg>
+        <div class="pilot-stats"><strong id="pilot-health">100%</strong><small>VITALITY</small><div class="bar"><i id="pilot-bar"></i></div><p id="pilot-note">COCKPIT SEALED</p></div>
+      </div><div class="note">RED BODY PARTS INDICATE PILOT INJURY</div></section>
+      <section class="panel"><header>FRAME INTEGRITY <b id="frame-value">100%</b></header><div class="bar frame"><i id="frame-bar"></i></div><div class="parts">
+        <div data-status="head">HEAD / SENSOR <b>ATTACHED</b></div><div data-status="leftArm">LEFT ARM <b>ATTACHED</b></div><div data-status="rightArm">RIGHT ARM <b>ATTACHED</b></div><div data-status="leftLeg">LEFT LEG <b>ATTACHED</b></div><div data-status="rightLeg">RIGHT LEG <b>ATTACHED</b></div><div data-status="torso">CORE / COCKPIT <b>SECURE</b></div>
+      </div></section>
+      <section class="panel"><header>DESCENT TELEMETRY</header><div class="metrics">
+        <div><small>DEPTH</small><b id="depth">000 <i>m</i></b></div><div><small>VELOCITY</small><b id="velocity">0.0 <i>m/s</i></b></div><div><small>IMPACTS</small><b id="impacts">00</b></div><div><small>TIME</small><b id="time">00:00</b></div>
+      </div></section>
+      <div class="warning">▲ COLLISIONS ALTER FRAME BALANCE AND FLIGHT DYNAMICS.</div>
+    </aside>
+  </section>
+  <footer><span>MECHFALL // DESCENT SYSTEMS</span><span>BUILD 0.1.0 · EARLY PROTOTYPE</span><span>ONE PILOT. ONE DESCENT.</span></footer>
+</main>
+<script src="game.js"></script>
+</body></html>
