@@ -14,11 +14,19 @@
   function finish(success=false){state.ended=true;state.active=false;$('end-title').textContent=success?'DESCENT COMPLETE':'SIGNAL LOST';$('end-copy').textContent=success?'Pilot survived the test sector. Flight recorder saved.':'Pilot telemetry terminated. Frame recovery required.';$('report-depth').textContent=Math.floor(state.depth)+' m';$('report-impacts').textContent=state.impacts;$('report-frame').textContent=Math.round(state.frame)+'%';$('end-screen').classList.remove('hidden')}
   function notify(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),1500)}
   function burst(x,y,color){for(let i=0;i<13;i++)state.particles.push({x,y,vx:rand(-3,3),vy:rand(-4,2),life:rand(15,35),color})}
-  function damage(amount,side){if(state.invuln>0)return;state.invuln=18;state.impacts++;state.shake=9;state.frame=clamp(state.frame-amount*.8,0,100);state.pilot=clamp(state.pilot-amount*(state.parts.torso<40?.95:.43),0,100);let choices=side==='left'?['leftArm','leftLeg','torso']:side==='right'?['rightArm','rightLeg','torso']:['head','torso','leftArm','rightArm','leftLeg','rightLeg'];let p=choices.find(k=>state.parts[k]>0)||'torso';state.parts[p]=clamp(state.parts[p]-amount*rand(1.1,1.8),0,100);if(state.parts[p]===0&&!state.detached.some(d=>d.name===p)){const d={name:p,x:state.x,y:state.depth+rand(-10,10),vx:state.vx+rand(-3,3),vy:state.vy*.6,angle:state.angle,spin:rand(-.12,.12)};state.detached.push(d);burst(state.x,state.y,'#ff9b48');notify(p.replace(/([A-Z])/g,' $1').toUpperCase()+' DETACHED')}else notify('IMPACT DETECTED // FRAME DAMAGE');if(state.pilot<=0)finish()}
+  function damage(amount,side){if(state.invuln>0)return;state.invuln=18;state.impacts++;state.shake=9;state.frame=clamp(state.frame-amount*.8,0,100);state.pilot=clamp(state.pilot-amount*(state.parts.torso<40?.95:.43),0,100);let choices=side==='left'?['leftArm','leftLeg','torso']:side==='right'?['rightArm','rightLeg','torso']:['head','torso','leftArm','rightArm','leftLeg','rightLeg'];let p=choices.find(k=>state.parts[k]>0)||'torso';state.parts[p]=clamp(state.parts[p]-amount*rand(1.1,1.8),0,100);if(state.parts[p]===0&&!state.detached.some(d=>d.name===p)){const d={name:p,x:state.x,y:state.depth+230+rand(-10,10),vx:state.vx+rand(-3,3),vy:state.vy*.6,angle:state.angle,spin:rand(-.12,.12)};state.detached.push(d);burst(state.x,state.y,'#ff9b48');notify(p.replace(/([A-Z])/g,' $1').toUpperCase()+' DETACHED')}else notify('IMPACT DETECTED // FRAME DAMAGE');if(state.pilot<=0)finish()}
   function update(dt){const s=state; s.time+=dt;s.invuln=Math.max(0,s.invuln-dt*60);s.boost=Math.max(0,s.boost-dt);s.shake=Math.max(0,s.shake-dt*30);
     const steer=(keys.has('ArrowLeft')||keys.has('a')?-1:0)+(keys.has('ArrowRight')||keys.has('d')?1:0);
-    s.vx+=steer*19*dt;s.vx*=Math.pow(.985,dt*60);s.vx=clamp(s.vx,-7,7);s.x+=s.vx*dt*60;s.x=clamp(s.x,75,w-75);s.spin+=steer*1.9*dt;s.spin*=Math.pow(.92,dt*60);s.angle+=s.spin*dt*60;s.angle=clamp(s.angle,-1.25,1.25);
-    s.vy=Math.min(12,s.vy+3.4*dt);if(keys.has(' ')&&s.boost<=0){s.vy=Math.max(2,s.vy-4.4);s.boost=.65;burst(s.x,s.depth,'#7ee8df')}s.depth+=s.vy*dt*16;
+    const leftMass=(s.parts.leftArm+s.parts.leftLeg)/200;
+    const rightMass=(s.parts.rightArm+s.parts.rightLeg)/200;
+    const imbalance=(rightMass-leftMass);
+    const steeringPower=(s.parts.leftLeg<=0||s.parts.rightLeg<=0)?0.68:1;
+    s.vx+=steer*19*steeringPower*dt;s.vx*=Math.pow(.985,dt*60);s.vx=clamp(s.vx,-7,7);s.x+=s.vx*dt*60;s.x=clamp(s.x,75,w-75);
+    s.spin+=steer*1.9*dt+imbalance*1.25*dt;s.spin*=Math.pow(.92,dt*60);s.angle+=s.spin*dt*60;s.angle=clamp(s.angle,-1.25,1.25);
+    const missingParts=s.detached.length;
+    s.vy=Math.min(12,s.vy+(3.4+missingParts*.13)*dt);
+    if(keys.has(' ')&&s.boost<=0){s.vy=Math.max(2,s.vy-4.4);s.boost=.65;burst(s.x,s.depth,'#7ee8df')}
+    s.depth+=s.vy*dt*16;
     const worldY=s.depth+230;
     for(const o of s.obstacles){if(o.hit)continue;const sy=o.y-worldY+h*.52;const dx=s.x-o.x,dy=h*.5-sy;if(Math.abs(dx)<o.w*.5+25&&Math.abs(dy)<o.h*.5+35){o.hit=true;damage(rand(9,17),dx<0?'left':'right');s.vx+=(dx<0?1:-1)*rand(1,2);s.vy=Math.max(2,s.vy-1.2);burst(o.x,sy,o.type==='crystal'?'#69dce4':'#ff9b48')}}
     for(const d of s.detached){d.x+=d.vx*dt*60;d.y+=d.vy*dt*16;d.vy+=.09*dt*60;d.angle+=d.spin*dt*60}
@@ -44,6 +52,14 @@
     // joints and exposed frame
     ctx.strokeStyle='#29383b';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-18,-28);ctx.lineTo(-22,12);ctx.moveTo(18,-28);ctx.lineTo(22,12);ctx.stroke();
     if(s.parts.torso<70){ctx.strokeStyle='#ffad55';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-20,3);ctx.quadraticCurveTo(-37,16,-24,28);ctx.stroke()}
+    if(s.parts.leftArm<=0||s.parts.rightArm<=0||s.parts.leftLeg<=0||s.parts.rightLeg<=0){
+      ctx.strokeStyle='#e9a34d';ctx.lineWidth=2;ctx.beginPath();
+      if(s.parts.leftArm<=0){ctx.moveTo(-28,-20);ctx.lineTo(-40,-7);ctx.lineTo(-33,4)}
+      if(s.parts.rightArm<=0){ctx.moveTo(28,-20);ctx.lineTo(40,-7);ctx.lineTo(33,4)}
+      if(s.parts.leftLeg<=0){ctx.moveTo(-14,39);ctx.lineTo(-22,52)}
+      if(s.parts.rightLeg<=0){ctx.moveTo(14,39);ctx.lineTo(22,52)}
+      ctx.stroke();
+    }
     ctx.restore();
   }
   function background(cam){const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,'#172b2d');g.addColorStop(.55,'#243a37');g.addColorStop(1,'#111b1b');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
