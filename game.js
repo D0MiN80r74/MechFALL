@@ -16,7 +16,7 @@
   function burst(x,y,color){for(let i=0;i<13;i++)state.particles.push({x,y,vx:rand(-3,3),vy:rand(-4,2),life:rand(15,35),color})}
   function damage(amount,side){if(state.invuln>0)return;state.invuln=18;state.impacts++;state.shake=9;state.frame=clamp(state.frame-amount*.8,0,100);state.pilot=clamp(state.pilot-amount*(state.parts.torso<40?.95:.43),0,100);let choices=side==='left'?['leftArm','leftLeg','torso']:side==='right'?['rightArm','rightLeg','torso']:['head','torso','leftArm','rightArm','leftLeg','rightLeg'];let p=choices.find(k=>state.parts[k]>0)||'torso';state.parts[p]=clamp(state.parts[p]-amount*rand(1.1,1.8),0,100);if(state.parts[p]===0&&!state.detached.some(d=>d.name===p)){const d={name:p,x:state.x,y:state.depth+230+rand(-10,10),vx:state.vx+rand(-3,3),vy:state.vy*.6,angle:state.angle,spin:rand(-.12,.12)};state.detached.push(d);burst(state.x,state.y,'#ff9b48');notify(p.replace(/([A-Z])/g,' $1').toUpperCase()+' DETACHED')}else notify('IMPACT DETECTED // FRAME DAMAGE');if(state.pilot<=0)finish()}
   function update(dt){const s=state; s.time+=dt;s.invuln=Math.max(0,s.invuln-dt*60);s.boost=Math.max(0,s.boost-dt);s.shake=Math.max(0,s.shake-dt*30);
-    const steer=(keys.has('ArrowLeft')||keys.has('a')?-1:0)+(keys.has('ArrowRight')||keys.has('d')?1:0);
+    const steer=(keys.has('arrowleft')||keys.has('a')?-1:0)+(keys.has('arrowright')||keys.has('d')?1:0);
     const leftMass=(s.parts.leftArm+s.parts.leftLeg)/200;
     const rightMass=(s.parts.rightArm+s.parts.rightLeg)/200;
     const imbalance=(rightMass-leftMass);
@@ -84,7 +84,7 @@
     ctx.fillStyle='#d8e6d5';ctx.font='9px DM Mono';ctx.globalAlpha=.55;ctx.fillText('DESCENT ZONE // '+Math.floor(state.depth)+' M',16,h-18);ctx.globalAlpha=1;ctx.restore();
   }
   function loop(now){if(!state.active||state.paused)return;const dt=Math.min(.035,(now-last)/1000||.016);last=now;update(dt);draw();if(state.active)raf=requestAnimationFrame(loop)}
-  function bindTouch(id,key){const el=$(id);if(!el)return;const down=e=>{e.preventDefault();keys.add(key);if(!state.active&&!state.ended)start()};const up=e=>{e.preventDefault();keys.delete(key)};el.addEventListener('pointerdown',down);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('pointerleave',up)}
+  function bindTouch(id,key){const el=$(id);if(!el)return;const down=e=>{e.preventDefault();if(el.setPointerCapture&&e.pointerId!==undefined){try{el.setPointerCapture(e.pointerId)}catch(_){}}keys.add(key);if(!state.active&&!state.ended)start()};const up=e=>{e.preventDefault();keys.delete(key)};el.addEventListener('pointerdown',down);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('pointerleave',up)}
   bindTouch('touch-left','a');bindTouch('touch-right','d');bindTouch('touch-thrust',' ');
   window.addEventListener('resize',resize);window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight',' ','ArrowUp','ArrowDown'].includes(e.key))e.preventDefault();keys.add(e.key.toLowerCase());if(e.repeat)return;if(e.key.toLowerCase()==='p')pause();if(e.key.toLowerCase()==='r')start()});window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));$('start-btn').addEventListener('click',start);$('retry-btn').addEventListener('click',start);$('resume-btn').addEventListener('click',pause);
   resize();reset(true);draw();
