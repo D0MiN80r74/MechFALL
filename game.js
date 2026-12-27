@@ -48,10 +48,10 @@
   }
   function background(cam){const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,'#172b2d');g.addColorStop(.55,'#243a37');g.addColorStop(1,'#111b1b');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
     // distant chasm walls
-    for(let side=0;side<2;side++){ctx.fillStyle='#172524';ctx.beginPath();ctx.moveTo(side? w:0,0);for(let y=0;y<h+60;y+=45){const x=side?w-rand(35,100):rand(35,100);ctx.lineTo(x,y)}ctx.lineTo(side?w:0,h);ctx.closePath();ctx.fill();
+    for(let side=0;side<2;side++){ctx.fillStyle='#172524';ctx.beginPath();ctx.moveTo(side? w:0,0);for(let y=0;y<h+60;y+=45){const wave=Math.sin(y*.035+side*2.1)*17+Math.sin(y*.011+side)*12;const x=side?w-70-wave:70+wave;ctx.lineTo(x,y)}ctx.lineTo(side?w:0,h);ctx.closePath();ctx.fill();
       for(let y=-((cam*.35)%170);y<h;y+=170){ctx.strokeStyle='#557064';ctx.globalAlpha=.3;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(side?w-45:45,y);ctx.lineTo(side?w-130:130,y+70);ctx.stroke();ctx.globalAlpha=1}}
     // foliage and hanging roots
-    for(let i=0;i<16;i++){const x=(i*137+31)%w,y=((i*193-cam*.7)%(h+220)+h+220)%(h+220)-100;ctx.strokeStyle=i%2?'#426d4e':'#315947';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y-60);ctx.quadraticCurveTo(x+rand(-40,40),y-5,x+rand(-30,30),y+70);ctx.stroke();ctx.fillStyle='#527d50';ctx.beginPath();ctx.ellipse(x+15,y+25,18,6,.5,0,Math.PI*2);ctx.fill()}
+    for(let i=0;i<16;i++){const x=(i*137+31)%w,y=((i*193-cam*.7)%(h+220)+h+220)%(h+220)-100;ctx.strokeStyle=i%2?'#426d4e':'#315947';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y-60);ctx.quadraticCurveTo(x+Math.sin(i*4.2)*38,y-5,x+Math.cos(i*2.8)*28,y+70);ctx.stroke();ctx.fillStyle='#527d50';ctx.beginPath();ctx.ellipse(x+15,y+25,18,6,.5,0,Math.PI*2);ctx.fill()}
     // glowing depth light
     const glow=ctx.createRadialGradient(w*.5,h*.9,10,w*.5,h*.9,w*.7);glow.addColorStop(0,'#8d6031');glow.addColorStop(1,'#8d603100');ctx.fillStyle=glow;ctx.fillRect(0,0,w,h)
   }
